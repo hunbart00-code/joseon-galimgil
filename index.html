@@ -1049,6 +1049,7 @@ function drawScroll(){
   R(ctx,"#7a4a2a",x-13,y-7,4,14);R(ctx,"#7a4a2a",x+9,y-7,4,14);R(ctx,scroll.open?"#bdb6a4":"#f6efd9",x-9,y-5,18,10);R(ctx,"#d9532b",x-2,y-5,4,10);
 }
 function frame(now){
+  NET.lf=performance.now();
   const rt=now/1000;if(PAUSE)toff+=rt-(lrt||rt);lrt=rt;const nt=rt-toff;
   const dt=PAUSE?0:Math.min(.05,(nt-t)||0);t=nt;
   {
@@ -1202,7 +1203,7 @@ function cEnter(S){
 }
 /* 학생: 인물 위치 부드럽게 */
 function cTick(dt){A.forEach(a=>{if(a.nx==null)return;const dx=a.nx-a.x,dy=a.ny-a.y,d=Math.hypot(dx,dy);if(d>160){a.x=a.nx;a.y=a.ny}else{const k=Math.min(1,dt*9);a.x+=dx*k;a.y+=dy*k}a.mv=a.mvf?(a.mv||0)+dt:0})}
-setInterval(()=>{if(!running||NET.role!=="host"||!document.hidden)return;const rt=performance.now()/1000;if(PAUSE)toff+=rt-(lrt||rt);lrt=rt;const nt=rt-toff,dt=PAUSE?0:Math.min(1.2,(nt-t)||0);t=nt;if(!PAUSE){goal(dt);ps.forEach(p=>netLerp(p,dt))}NET.sw=0;netSnap()},250);
+setInterval(()=>{if(!running||NET.role!=="host"||performance.now()-(NET.lf||0)<400)return;const rt=performance.now()/1000;if(PAUSE)toff+=rt-(lrt||rt);lrt=rt;const nt=rt-toff,dt=PAUSE?0:Math.min(1.2,(nt-t)||0);t=nt;if(!PAUSE){goal(dt);ps.forEach(p=>netLerp(p,dt))}NET.sw=0;netSnap()},250);
 function drawWait(){ctx.save();ctx.scale(US,US);const VW=W/US,VH=H/US;ctx.fillStyle="rgba(6,8,18,.35)";ctx.fillRect(0,0,VW,VH);const w=330,h=80,x=(VW-w)/2,y=(VH-h)/2;win(x,y,w,h);ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="26px 'Song Myung',serif";ctx.fillStyle="#ffd77a";ctx.fillText("선생님 기다리는 중",VW/2,y+h/2+2);ctx.restore()}
 
 function begin(d){
