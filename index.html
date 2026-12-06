@@ -1157,7 +1157,7 @@ function netPos(){const p=myP();if(!p||!NET.on||NET.role!=="client")return;const
 function netSnap(){
   if(!NET.on||NET.role!=="host"||NET.other)return;const now=performance.now();if(now-NET.sw<150)return;NET.sw=now;
   const ai=a=>A.indexOf(a);
-  const S={si,bi,ph:phase,ep:NET.ep,pz:PAUSE?1:0,
+  const S={ts:Date.now(),si,bi,ph:phase,ep:NET.ep,pz:PAUSE?1:0,
     A:A.map(a=>[a.k,a.name,Math.round(a.x),Math.round(a.y),a.dir||0,a.hid?1:0,R2(a.al==null?1:a.al),a.item||"",R2(Math.max(0,a.sh-t)),R2(Math.max(0,a.hp-t)),a.su>t?a.say:"",R2(Math.max(0,a.su-t)),a.mv>0?1:0]),
     M:MSG&&t<MSG.until?[ai(MSG.a),MSG.s,R2(t-MSG.t0),R2(MSG.until-t)]:0,
     C:card&&t<card.until?[card.k,card.name,R2(t-card.t0),R2(card.until-t)]:0,
@@ -1203,7 +1203,7 @@ function cEnter(S){
 }
 /* 학생: 인물 위치 부드럽게 */
 function cTick(dt){A.forEach(a=>{if(a.nx==null)return;const dx=a.nx-a.x,dy=a.ny-a.y,d=Math.hypot(dx,dy);if(d>160){a.x=a.nx;a.y=a.ny}else{const k=Math.min(1,dt*9);a.x+=dx*k;a.y+=dy*k}a.mv=a.mvf?(a.mv||0)+dt:0})}
-setInterval(()=>{if(!running||NET.role!=="host"||performance.now()-(NET.lf||0)<400)return;const rt=performance.now()/1000;if(PAUSE)toff+=rt-(lrt||rt);lrt=rt;const nt=rt-toff,dt=PAUSE?0:Math.min(1.2,(nt-t)||0);t=nt;if(!PAUSE){goal(dt);ps.forEach(p=>netLerp(p,dt))}NET.sw=0;netSnap()},250);
+setInterval(()=>{if(!running||NET.role!=="host"||performance.now()-(NET.lf||0)<400)return;const rt=performance.now()/1000;if(PAUSE)toff+=rt-(lrt||rt);lrt=rt;const nt=rt-toff,dt=PAUSE?0:Math.min(1.2,(nt-t)||0);t=nt;if(!PAUSE){goal(dt);ps.forEach(p=>netLerp(p,dt))}NET.sw=0;netSnap();hostNote()},250);
 function drawWait(){ctx.save();ctx.scale(US,US);const VW=W/US,VH=H/US;ctx.fillStyle="rgba(6,8,18,.35)";ctx.fillRect(0,0,VW,VH);const w=330,h=80,x=(VW-w)/2,y=(VH-h)/2;win(x,y,w,h);ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="26px 'Song Myung',serif";ctx.fillStyle="#ffd77a";ctx.fillText("선생님 기다리는 중",VW/2,y+h/2+2);ctx.restore()}
 
 function begin(d){
@@ -1214,7 +1214,7 @@ function begin(d){
   const multi=NET.ready&&!d.solo;if(multi){if(TEACH)netHost();else ps=[mk(me)]}
   $("start").hidden=true;running=true;enter(d.s||0,d.ph,d.b);setTimeout(fit,0);
   if(multi&&!TEACH)netJoin(me);
-  if(multi&&TEACH)NET.db.ref(ROOM+"/w").once("value").then(x=>{const v=x.val();if(v&&(v.si||v.bi))enter(v.si,v.ph,v.bi)});
+  if(multi&&TEACH)NET.db.ref(ROOM+"/w").once("value").then(x=>{const v=x.val();if(v&&(v.si||v.bi)&&v.ts&&Date.now()-v.ts<90*60*1000)enter(v.si,v.ph,v.bi)});
 }
 function boot(d){["bg0","bg1","bg2","bg3","bg4","bg5","bg6","bg7","bg8","bg9","objs","ts_grass","ts_coast","ts_palace","ts_paddy","ui_panel","ui_seal","ui_btn","deco","ch_stu1","ch_stu2","ch_stu3","ch_stu4"].concat(Object.keys(ROBE).map(k=>"ch_"+k)).forEach(img);paintBg();ui();if(d&&(d.me||d.teach))begin(d);requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({me,teach:TEACH,s:si,ph:phase,b:bi,got:[...got]}));
