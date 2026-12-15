@@ -613,8 +613,10 @@ function paintBg(){const s=SC[si],mp=MAPS[si],bi0=img("bg"+si);if(bi0){bgx.setTr
  const L=[];if(img("objs"))LAYOUT[si].forEach(o=>L.push([o[2],()=>spr(bgx,o[0],o[1],o[2],o[3])]));if(img("deco"))DECO[si].forEach(o=>L.push([o[2],()=>deco(bgx,o[0],o[1],o[2],1)]));
  L.sort((a,b)=>a[0]-b[0]).forEach(f=>f[1]());
  if(mp.tint){bgx.fillStyle=mp.tint;bgx.fillRect(0,0,W,H)}}
+/* 메이트(학급 앱) 안에서 하면 어디까지 왔는지 알려 줌 → 메이트 게임 랭커 */
+function mateRep(){try{const B=window.parent!==window&&window.parent.MATE_BRIDGE;if(B&&B.report)B.report("galim",{s:si+1,n:SC.length,g:got.size})}catch(e){}}
 function enter(i,ph,b0){
-  si=i;navLoad(i);const s=SC[si];phase=s.beats?"beat":ph||(s.end?"end":"vote");bi=phase==="beat"?Math.min(b0||0,s.beats.length-1):0;scroll=null;tgt=null;t0=t;
+  si=i;navLoad(i);setTimeout(mateRep,0);const s=SC[si];phase=s.beats?"beat":ph||(s.end?"end":"vote");bi=phase==="beat"?Math.min(b0||0,s.beats.length-1):0;scroll=null;tgt=null;t0=t;
   ps.forEach(p=>{if(NET.on){p.has=false;p.side=null;return}const m=s.end?{x:rnd(300,660),y:rnd(280,480)}:s.beats?low():mid();const q=snap(m.x,m.y);p.x=q.x+rnd(-3,3);p.y=q.y+rnd(-3,3);if(!walk(p.x,p.y)){p.x=q.x;p.y=q.y}p.tx=p.x;p.ty=p.y;p.gx=p.x;p.gy=p.y;p.path=null;p.side=null;p.wait=rnd(0,1);p.decide=t+rnd(.8,8);p.scr=0;p.bub="";p.bt=0});
   if(phase==="reveal")dropScroll();
   gone.clear();paintBg();if(phase==="beat")setBeat();else ui();
@@ -841,7 +843,7 @@ function mine(p,dt){
   if(kx||ky){tgt=null;const l=Math.hypot(kx,ky),nx=p.x+kx/l*150*dt,ny=p.y+ky/l*150*dt,free=!walk(p.x,p.y);if(free||walk(nx,p.y))p.x=nx;if(free||walk(p.x,ny))p.y=ny;p.tx=p.x;p.ty=p.y;p.gx=p.x;p.gy=p.y;p.path=null;p.mv+=dt}
   else if(tgt){if(!tgt.s){const q=snap(tgt.x,tgt.y);tgt.x=q.x;tgt.y=q.y;tgt.s=1}p.tx=tgt.x;p.ty=tgt.y;p.sp=150;if(step(p,dt))tgt=null}else p.mv=0;
   p.x=Math.max(16,Math.min(W-16,p.x));p.y=Math.max(180,Math.min(H-10,p.y));
-  if(scroll&&!scroll.open&&(phase==="reveal"||phase==="beat")&&Math.hypot(p.x-scroll.x,p.y-scroll.y)<28){scroll.open=true;got.add(si);try{localStorage.setItem("jg_got_"+me,JSON.stringify([...got]))}catch(e){}keys={};tgt=null;$("factT").textContent=SC[si].fact;$("fact").hidden=false;$("factOk").focus();ui()}
+  if(scroll&&!scroll.open&&(phase==="reveal"||phase==="beat")&&Math.hypot(p.x-scroll.x,p.y-scroll.y)<28){scroll.open=true;got.add(si);mateRep();try{localStorage.setItem("jg_got_"+me,JSON.stringify([...got]))}catch(e){}keys={};tgt=null;$("factT").textContent=SC[si].fact;$("fact").hidden=false;$("factOk").focus();ui()}
 }
 function chat(dt){
   const v=voting();chatT-=dt;if(chatT>0||!v)return;chatT=rnd(.9,1.8);
