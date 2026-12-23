@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바이브코딩 전시관</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#141a33}
+body{font-family:"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff7e6;-webkit-user-select:none;user-select:none}
+button,input,textarea{font:inherit;color:inherit;border:0;outline:0}
+button{cursor:pointer}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(900px 500px at 50% -10%,#2b3566 0%,#1a2145 55%,#141a33 100%)}
+
+/* 머리 */
+#hd{position:absolute;left:24px;top:14px;width:1232px;height:52px;display:flex;align-items:center;justify-content:space-between}
+#logo{font-size:27px;font-weight:900;letter-spacing:-.5px;white-space:nowrap;line-height:52px}
+#logo b{color:#ffcf4a}
+.tabs{display:flex;gap:8px;height:44px}
+.tab{width:124px;height:44px;border-radius:22px;background:rgba(255,255,255,.09);font-size:18px;font-weight:700;color:#c9cfee;white-space:nowrap;transition:background .15s,color .15s}
+.tab.on{background:#ffcf4a;color:#2a2208}
+
+.screen{position:absolute;left:0;top:0;width:1280px;height:720px;display:none}
+.screen.on{display:block}
+
+/* 올리기 */
+#code{position:absolute;left:24px;top:84px;width:420px;height:612px;resize:none;border-radius:18px;background:#0f1430;border:2px solid #37427a;padding:16px;
+  font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#bfe3ff;white-space:pre;overflow:auto;-webkit-user-select:text;user-select:text}
+#code::placeholder{font:700 20px/1.5 "Noto Sans KR","Noto Sans CJK KR",sans-serif;color:#5b679f}
+#pv{position:absolute;left:468px;top:84px;width:788px;height:406px;border-radius:18px;overflow:hidden;background:#0f1430;border:2px solid #37427a}
+#pvf{position:absolute;left:0;top:0;width:1280px;height:660px;border:0;background:#fff;transform:scale(.615625);transform-origin:0 0;display:none}
+#pv.has #pvf{display:block}
+#nums{position:absolute;left:468px;top:514px;width:788px;height:96px;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:44px 44px;gap:8px;border-radius:14px}
+.nb{border-radius:12px;background:rgba(255,255,255,.09);font-size:18px;font-weight:700;color:#dfe4ff;white-space:nowrap;position:relative;transition:background .12s,transform .12s}
+.nb.done::after{content:"";position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:50%;background:#6fe3a5}
+.nb.on{background:#ffcf4a;color:#2a2208}
+.nb.t{font-size:15px}
+#ttl{position:absolute;left:468px;top:634px;width:524px;height:62px;border-radius:16px;background:#0f1430;border:2px solid #37427a;padding:0 20px;font-size:22px;font-weight:700;-webkit-user-select:text;user-select:text}
+#ttl::placeholder{color:#5b679f}
+#send{position:absolute;left:1004px;top:634px;width:252px;height:62px;border-radius:16px;background:#ff6b5e;font-size:24px;font-weight:900;color:#fff;white-space:nowrap;box-shadow:0 5px 0 #b9382e;transition:transform .08s,box-shadow .08s,opacity .15s}
+#send:active{transform:translateY(4px);box-shadow:0 1px 0 #b9382e}
+#send:disabled{opacity:.35;cursor:default;box-shadow:0 5px 0 #b9382e;transform:none}
+.next{outline:3px solid #ffcf4a;outline-offset:2px;animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{outline-color:rgba(255,207,74,.25)}}
+
+/* 전시관 */
+#grid{position:absolute;left:24px;top:84px;width:1232px;height:612px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:14px}
+.card{position:relative;border-radius:18px;border:2px dashed #3a4580;background:transparent;display:flex;align-items:center;justify-content:center;padding:34px 14px 12px;overflow:hidden;cursor:default}
+.card .no{position:absolute;left:12px;top:10px;height:26px;line-height:26px;font-size:16px;font-weight:900;color:#56619a;white-space:nowrap}
+.card .tt{font-size:21px;font-weight:900;line-height:1.25;text-align:center;word-break:break-all;color:#2a2208;max-width:100%}
+.card.has{border:0;cursor:pointer;background:hsl(var(--h),90%,78%);box-shadow:0 6px 0 hsl(var(--h),45%,45%);transition:transform .1s}
+.card.has .no{color:hsl(var(--h),60%,26%)}
+.card.has:hover{transform:translateY(-3px)}
+.card.has:active{transform:translateY(3px)}
+.card.new{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+/* 작품 보기 */
+#scrView{background:#0b0f24;z-index:5}
+#bar{position:absolute;left:0;top:0;width:1280px;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#1a2145}
+.grp{display:flex;align-items:center;gap:8px;height:44px}
+.btn{height:44px;border-radius:12px;background:rgba(255,255,255,.1);font-size:17px;font-weight:700;color:#fff7e6;white-space:nowrap;padding:0 16px}
+.btn.sq{width:44px;padding:0;font-size:18px}
+.btn.warn{background:#ff6b5e}
+.btn.red{background:rgba(255,107,94,.22);color:#ffb3ac}
+#vt{font-size:21px;font-weight:900;white-space:nowrap;margin-left:10px;line-height:44px}
+#vf{position:absolute;left:0;top:60px;width:1280px;height:660px;border:0;background:#fff}
+
+/* 확인 창 */
+#dlg{position:absolute;left:0;top:0;width:1280px;height:720px;background:rgba(8,10,26,.72);display:none;z-index:9}
+#dlg.on{display:block}
+#dbox{position:absolute;left:420px;top:255px;width:440px;height:210px;border-radius:22px;background:#fff7e6;color:#2a2208;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#dmsg{font-size:24px;font-weight:900;white-space:nowrap;line-height:1.6}
+.btns{display:flex;gap:12px;justify-content:center;width:100%}
+#dbox .btn{width:150px;height:52px;font-size:20px;background:#e6dcc3;color:#2a2208}
+#dbox .btn.warn{background:#ff6b5e;color:#fff}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hd">
+    <div id="logo"><b>바이브코딩</b> 전시관</div>
+    <div class="tabs"><button class="tab on" id="tabUp">올리기</button><button class="tab" id="tabGal">전시관</button></div>
+  </div>
+
+  <div class="screen on" id="scrUp">
+    <textarea id="code" spellcheck="false" placeholder="코드 붙여넣기"></textarea>
+    <div id="pv"><iframe id="pvf" sandbox="allow-scripts allow-modals allow-pointer-lock allow-forms"></iframe></div>
+    <div id="nums"></div>
+    <input id="ttl" maxlength="14" placeholder="작품 이름" autocomplete="off">
+    <button id="send" disabled>올리기</button>
+  </div>
+
+  <div class="screen" id="scrGal">
+    <div id="grid"></div>
+  </div>
+
+  <div class="screen" id="scrView">
+    <div id="bar">
+      <div class="grp"><button class="btn sq" id="prev">◀</button><button class="btn sq" id="nextb">▶</button><div id="vt"></div></div>
+      <div class="grp"><button class="btn red" id="del">지우기</button><button class="btn" id="reload">다시 시작</button><button class="btn" id="full">전체화면</button><button class="btn warn" id="close">닫기</button></div>
+    </div>
+    <iframe id="vf" sandbox="allow-scripts allow-modals allow-pointer-lock allow-forms" allow="fullscreen; gamepad"></iframe>
+  </div>
+
+  <div id="dlg"><div id="dbox"><div id="dmsg"></div><div class="btns"><button class="btn" id="dno">아니요</button><button class="btn warn" id="dyes">네</button></div></div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const N=19, ROOM="g/jeonsi";
+const teach=()=>/(^|[#&?])t\b/.test(location.hash+location.search);
+const FB={apiKey:"AIzaSyD3GCh0K37fISIE_Rg1hgI5MQCyHz3zKVM",authDomain:"joseon-galimgil.firebaseapp.com",databaseURL:"https://joseon-galimgil-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"joseon-galimgil",storageBucket:"joseon-galimgil.firebasestorage.app",messagingSenderId:"980444721210",appId:"1:980444721210:web:8c8d6db3383b56988b4503"};
+const label=n=>n===0?"선생님":n+"번";
+let db=null, META={}, me=null, cur=null, seen=null, busy=false;
+try{const v=localStorage.getItem("jeonsi_n");if(v!==null&&v!=="")me=+v}catch(e){}
+
+/* 무대 크기 맞춤 */
+function fit(){const w=innerWidth,h=innerHeight,k=Math.min(w/1280,h/720);$("stage").style.transform="translate("+((w-1280*k)/2)+"px,"+((h-720*k)/2)+"px) scale("+k+")"}
+addEventListener("resize",fit);fit();
+
+/* ───── 붙여넣은 코드를 실행할 문서로 만들기 ───── */
+const SHIM='<script>(function(){function mk(){var s={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(s,k)?s[k]:null},setItem:function(k,v){s[k]=String(v)},removeItem:function(k){delete s[k]},clear:function(){s={}},key:function(i){return Object.keys(s)[i]||null},get length(){return Object.keys(s).length}}}["localStorage","sessionStorage"].forEach(function(n){try{window[n].getItem("_")}catch(e){try{Object.defineProperty(window,n,{value:mk(),configurable:true})}catch(_){}}})})();<\/script>';
+function clean(s){s=String(s||"").replace(/^\uFEFF/,"").trim();const m=s.match(/^```[a-zA-Z]*\s*\n([\s\S]*?)\n?```\s*$/);return m?m[1].trim():s}
+function isReact(c){return c[0]!=="<"&&/(export\s+default|from\s+['"]react['"]|React\.createElement|createRoot\()/.test(c)}
+function docHTML(c){
+  if(c[0]!=="<")c="<script>\n"+c+"\n<\/script>";
+  const m=c.match(/<head[^>]*>/i)||c.match(/<html[^>]*>/i)||c.match(/<!doctype[^>]*>/i);
+  if(m){const i=m.index+m[0].length;return c.slice(0,i)+SHIM+c.slice(i)}
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+SHIM+'</head><body>'+c+'</body></html>';
+}
+function docReact(c){
+  const V="18.3.1",D="?deps=react@"+V+",react-dom@"+V,E="https://esm.sh/";
+  const imp={"react":E+"react@"+V,"react/":E+"react@"+V+"/","react-dom":E+"react-dom@"+V,"react-dom/":E+"react-dom@"+V+"/"};
+  c.replace(/(?:import|export)\s[^'";]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g,(_,a,b)=>{const s=a||b;if(/^(\.|\/|https?:|data:)/.test(s)||imp[s]||/^react(-dom)?\//.test(s))return;imp[s]=E+s+D});
+  const src=JSON.stringify(c).replace(/</g,"\\u003c");
+  return '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+SHIM+
+  '<script type="importmap">'+JSON.stringify({imports:imp})+'<\/script>'+
+  '<script src="https://cdn.tailwindcss.com"><\/script><script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7/babel.min.js"><\/script>'+
+  '<style>html,body,#root{min-height:100%;margin:0}html,body{height:100%}</style></head><body><div id="root"></div>'+
+  '<script type="application/json" id="__src">'+src+'<\/script>'+
+  '<script type="module">'+
+  'const root=document.getElementById("root");const bad=e=>{root.innerHTML="<pre style=\\"padding:20px;color:#c0392b;font:14px/1.5 monospace;white-space:pre-wrap\\"></pre>";root.firstChild.textContent=String(e&&e.message||e)};'+
+  'try{const R=await import("react");const {createRoot}=await import("react-dom/client");window.React=R;'+
+  'const out=Babel.transform(JSON.parse(document.getElementById("__src").textContent),{filename:"App.tsx",presets:[["react",{runtime:"automatic"}],["typescript",{isTSX:true,allExtensions:true}]]}).code;'+
+  'let m;try{m=await import("data:text/javascript;charset=utf-8,"+encodeURIComponent(out))}catch(e1){const u=URL.createObjectURL(new Blob([out],{type:"text/javascript"}));m=await import(u)}'+
+  'const App=m.default||Object.values(m).find(v=>typeof v==="function");if(!App)throw new Error("화면에 보여 줄 App이 없어요");'+
+  'createRoot(root).render(R.createElement(App))}catch(e){bad(e)}'+
+  '<\/script></body></html>';
+}
+function buildDoc(raw){const c=clean(raw);return c?(isReact(c)?docReact(c):docHTML(c)):""}
+
+/* ───── 올리기 화면 ───── */
+const nums=$("nums");
+for(let n=0;n<=N;n++){const b=document.createElement("button");b.className="nb"+(n===0?" t":"");b.textContent=label(n);b.dataset.n=n;b.onclick=()=>{me=n;try{localStorage.setItem("jeonsi_n",n)}catch(e){}sync()};nums.appendChild(b)}
+let pvTimer=0,pvLast=null;
+function preview(){const c=clean($("code").value);if(c===pvLast)return;pvLast=c;$("pv").classList.toggle("has",!!c);$("pvf").srcdoc=c?buildDoc(c):""}
+$("code").addEventListener("input",()=>{clearTimeout(pvTimer);pvTimer=setTimeout(preview,350);sync()});
+$("ttl").addEventListener("input",sync);
+function sync(){
+  [...nums.children].forEach(b=>{const n=+b.dataset.n;b.classList.toggle("on",n===me);b.classList.toggle("done",!!META["n"+n])});
+  const hasC=!!clean($("code").value),hasN=me!==null,hasT=!!$("ttl").value.trim();
+  const ok=hasC&&hasN&&hasT&&!!db&&!busy;
+  $("send").disabled=!ok;
+  if(!busy)$("send").textContent=db===false?"연결 안 됨":"올리기";
+  const nx=!hasC?"code":!hasN?"nums":!hasT?"ttl":ok?"send":"";
+  ["code","nums","ttl","send"].forEach(id=>$(id).classList.toggle("next",id===nx));
+}
+function ask(msg,yes){$("dmsg").textContent=msg;$("dlg").classList.add("on");$("dyes").onclick=()=>{$("dlg").classList.remove("on");yes()};$("dno").onclick=()=>$("dlg").classList.remove("on")}
+$("send").onclick=()=>{
+  const c=clean($("code").value),t=$("ttl").value.trim().slice(0,14),n=me;
+  if(!c||n===null||!t||!db||busy)return;
+  if(c.length>900000){ask("코드가 너무 길어요",()=>{});return}
+  const mine=(()=>{try{return localStorage.getItem("jeonsi_up")===String(n)}catch(e){return false}})();
+  const go=()=>{busy=true;$("send").textContent="올리는 중";sync();
+    db.ref(ROOM+"/c/n"+n).set(c).then(()=>db.ref(ROOM+"/m/n"+n).set({t:t,ts:firebase.database.ServerValue.TIMESTAMP})).then(()=>{
+      busy=false;try{localStorage.setItem("jeonsi_up",n)}catch(e){}fresh=n;sync();show("Gal");
+    }).catch(()=>{busy=false;sync();$("send").textContent="다시 올리기"});
+  };
+  if(META["n"+n]&&!mine)ask(label(n)+" 작품을 바꿀까요?",go);else go();
+};
+
+/* ───── 전시관 화면 ───── */
+let fresh=null;
+function drawGrid(){
+  const g=$("grid");g.innerHTML="";
+  for(let n=0;n<=N;n++){const m=META["n"+n];const d=document.createElement(m?"button":"div");d.className="card"+(m?" has":"")+(m&&fresh===n?" new":"");d.style.setProperty("--h",(n*47+18)%360);
+    const no=document.createElement("span");no.className="no";no.textContent=label(n);d.appendChild(no);
+    if(m){const tt=document.createElement("span");tt.className="tt";tt.textContent=m.t||"";d.appendChild(tt);d.onclick=()=>openWork(n)}
+    g.appendChild(d)}
+  fresh=null;
+}
+const list=()=>{const a=[];for(let n=0;n<=N;n++)if(META["n"+n])a.push(n);return a};
+
+/* ───── 작품 보기 ───── */
+function openWork(n){
+  if(!db||!META["n"+n])return;cur=n;$("vt").textContent=label(n)+" · "+(META["n"+n].t||"");$("vf").srcdoc="";
+  $("del").style.display=teach()?"":"none";show("View");
+  db.ref(ROOM+"/c/n"+n).once("value").then(s=>{if(cur===n)$("vf").srcdoc=buildDoc(s.val()||"")});
+}
+function step(d){const a=list();if(!a.length)return;let i=a.indexOf(cur);i=(i+d+a.length)%a.length;openWork(a[i])}
+$("prev").onclick=()=>step(-1);$("nextb").onclick=()=>step(1);
+$("reload").onclick=()=>{if(cur!==null)openWork(cur)};
+$("close").onclick=()=>{cur=null;$("vf").srcdoc="";show("Gal")};
+$("full").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})};
+$("del").onclick=()=>{const n=cur;if(n===null)return;ask(label(n)+" 작품을 지울까요?",()=>{db.ref(ROOM+"/m/n"+n).remove();db.ref(ROOM+"/c/n"+n).remove();$("close").onclick()})};
+addEventListener("keydown",e=>{if(!$("scrView").classList.contains("on"))return;if(e.key==="Escape")$("close").onclick();else if(e.key==="ArrowLeft")step(-1);else if(e.key==="ArrowRight")step(1)});
+
+/* ───── 화면 바꾸기 ───── */
+function show(w){["Up","Gal","View"].forEach(k=>$("scr"+k).classList.toggle("on",k===w));$("tabUp").classList.toggle("on",w==="Up");$("tabGal").classList.toggle("on",w==="Gal");$("hd").style.display=w==="View"?"none":"";if(w==="Gal")drawGrid()}
+$("tabUp").onclick=()=>show("Up");$("tabGal").onclick=()=>show("Gal");
+
+/* ───── 실시간 연결 ───── */
+(function(){
+  const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const V="https://www.gstatic.com/firebasejs/10.12.2/";
+  add(V+"firebase-app-compat.js").then(()=>add(V+"firebase-database-compat.js")).then(()=>{
+    firebase.initializeApp(FB);db=firebase.database();
+    db.ref(ROOM+"/m").on("value",s=>{META=s.val()||{};sync();if($("scrGal").classList.contains("on"))drawGrid()});
+    sync();
+  }).catch(()=>{db=false;sync()});
+})();
+sync();
+if(teach())show("Gal");
+addEventListener("hashchange",()=>{$("del").style.display=teach()?"":"none"});
+</script>
+</body>
+</html>
