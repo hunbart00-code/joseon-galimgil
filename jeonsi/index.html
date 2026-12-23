@@ -23,6 +23,7 @@ button:focus-visible{outline:3px solid #ffab00;outline-offset:2px}
 .tabs{display:flex;gap:12px;height:44px}
 .tab{width:124px;height:44px;line-height:38px;background:var(--white);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:20px;font-weight:700;white-space:nowrap}
 .tab.on{background:var(--ink);color:var(--white)}
+.tab.lock{background:var(--pink);color:var(--white)}
 
 .screen{position:absolute;left:0;top:0;width:1280px;height:720px;display:none}
 .screen.on{display:block}
@@ -119,7 +120,7 @@ button:focus-visible{outline:3px solid #ffab00;outline-offset:2px}
 <div id="stage">
   <div id="hd">
     <div id="logo">바이브코딩 전시관</div>
-    <div class="tabs"><button class="tab wide on" id="tabPr">프롬프트 생성기</button><button class="tab" id="tabUp">올리기</button><button class="tab" id="tabGal">전시관</button></div>
+    <div class="tabs"><button class="tab wide on" id="tabPr">프롬프트 생성기</button><button class="tab" id="tabUp">올리기</button><button class="tab" id="tabGal">전시관</button><button class="tab" id="lockB" style="display:none">잠그기</button></div>
   </div>
 
   <div class="screen on" id="scrPr">
@@ -161,7 +162,7 @@ const N=19, ROOM="g/jeonsi";
 const teach=()=>/(^|[#&?])t\b/.test(location.hash+location.search);
 const FB={apiKey:"AIzaSyD3GCh0K37fISIE_Rg1hgI5MQCyHz3zKVM",authDomain:"joseon-galimgil.firebaseapp.com",databaseURL:"https://joseon-galimgil-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"joseon-galimgil",storageBucket:"joseon-galimgil.firebasestorage.app",messagingSenderId:"980444721210",appId:"1:980444721210:web:8c8d6db3383b56988b4503"};
 const label=n=>n===0?"선생님":n+"번";
-let db=null, META={}, me=null, cur=null, seen=null, busy=false;
+let db=null, META={}, me=null, cur=null, seen=null, busy=false, LOCK=false;
 try{const v=localStorage.getItem("jeonsi_n");if(v!==null&&v!=="")me=+v}catch(e){}
 
 /* 무대 크기 맞춤 */
@@ -223,16 +224,17 @@ $("ttl").addEventListener("input",sync);
 function sync(){
   [...nums.children].forEach(b=>{const n=+b.dataset.n;b.classList.toggle("on",n===me);b.classList.toggle("done",!!META["n"+n])});
   const hasC=!!clean(CODE),hasN=me!==null,hasT=!!$("ttl").value.trim();
-  const ok=hasC&&hasN&&hasT&&!!db&&!busy;
+  const locked=LOCK&&!teach();
+  const ok=hasC&&hasN&&hasT&&!!db&&!busy&&!locked;
   $("send").disabled=!ok;
-  if(!busy)$("send").textContent=db===false?"연결 안 됨":"올리기";
-  const nx=!hasC?"drop":!hasN?"nums":!hasT?"ttl":ok?"send":"";
+  if(!busy)$("send").textContent=db===false?"연결 안 됨":locked?"잠김":"올리기";
+  const nx=locked?"":!hasC?"drop":!hasN?"nums":!hasT?"ttl":ok?"send":"";
   ["drop","nums","ttl","send"].forEach(id=>$(id).classList.toggle("next",id===nx));
 }
 function ask(msg,yes){$("dmsg").textContent=msg;$("dlg").classList.add("on");$("dyes").onclick=()=>{$("dlg").classList.remove("on");yes()};$("dno").onclick=()=>$("dlg").classList.remove("on")}
 $("send").onclick=()=>{
   const c=clean(CODE),t=$("ttl").value.trim().slice(0,14),n=me;
-  if(!c||n===null||!t||!db||busy)return;
+  if(!c||n===null||!t||!db||busy||(LOCK&&!teach()))return;
   if(c.length>9000000){ask("코드가 너무 길어요",()=>{});return}
   const mine=(()=>{try{return localStorage.getItem("jeonsi_up")===String(n)}catch(e){return false}})();
   const go=()=>{busy=true;$("send").textContent="올리는 중";sync();
@@ -331,6 +333,10 @@ $("copy").onclick=()=>{const t=pgText();const done=()=>{$("copy").textContent="�
 $("nxt").onclick=()=>{if(pgP<pgCur().p.length-1){pgP++;pgDraw()}};
 pgDraw();
 
+/* ───── 잠금(선생님만) ───── */
+function lockDraw(){const b=$("lockB");b.style.display=teach()?"":"none";b.textContent=LOCK?"잠금 풀기":"잠그기";b.classList.toggle("lock",LOCK)}
+$("lockB").onclick=()=>{if(db)db.ref(ROOM+"/lock").set(!LOCK)};
+
 /* ───── 화면 바꾸기 ───── */
 function show(w){["Pr","Up","Gal","View"].forEach(k=>$("scr"+k).classList.toggle("on",k===w));$("tabPr").classList.toggle("on",w==="Pr");$("tabUp").classList.toggle("on",w==="Up");$("tabGal").classList.toggle("on",w==="Gal");$("hd").style.display=w==="View"?"none":"";if(w==="Gal")drawGrid()}
 $("tabPr").onclick=()=>show("Pr");$("tabUp").onclick=()=>show("Up");$("tabGal").onclick=()=>show("Gal");
@@ -341,13 +347,15 @@ $("tabPr").onclick=()=>show("Pr");$("tabUp").onclick=()=>show("Up");$("tabGal").
   const V="https://www.gstatic.com/firebasejs/10.12.2/";
   add(V+"firebase-app-compat.js").then(()=>add(V+"firebase-database-compat.js")).then(()=>{
     firebase.initializeApp(FB);db=firebase.database();
+    db.ref(ROOM+"/lock").on("value",s=>{LOCK=!!s.val();sync();lockDraw()});
     db.ref(ROOM+"/m").on("value",s=>{META=s.val()||{};sync();if($("scrGal").classList.contains("on"))drawGrid()});
     sync();
   }).catch(()=>{db=false;sync()});
 })();
 sync();
 if(teach())show("Gal");
-addEventListener("hashchange",()=>{$("del").style.display=teach()?"":"none"});
+addEventListener("hashchange",()=>{$("del").style.display=teach()?"":"none";lockDraw();sync()});
+lockDraw();
 </script>
 </body>
 </html>
