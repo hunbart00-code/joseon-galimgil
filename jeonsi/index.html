@@ -7,7 +7,7 @@
 <style>
 @font-face{font-family:"Galmuri11";src:url("Galmuri11.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Galmuri11";src:url("Galmuri11-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{--ink:#1c1b3a;--paper:#efeaff;--dot:#d6cef6;--mute:#8d84c9;--line:#a99fe0;--yellow:#ffd84a;--pink:#ff4f8b;--mint:#62e6b4;--white:#fffdf7}
+:root{--sans:"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;--ink:#1c1b3a;--paper:#efeaff;--dot:#d6cef6;--mute:#8d84c9;--line:#a99fe0;--yellow:#ffd84a;--pink:#ff4f8b;--mint:#62e6b4;--white:#fffdf7}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--ink)}
 body{font-family:"Galmuri11","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-font-smoothing:none}
@@ -41,10 +41,12 @@ button:focus-visible{outline:3px solid #ffab00;outline-offset:2px}
 .pc.done{background:var(--mint)}
 .pc.on{background:var(--ink);color:var(--white)}
 .fr{display:flex;height:46px;margin-bottom:8px}
-.fl{flex:none;width:150px;height:46px;line-height:46px;text-align:center;background:var(--ink);color:var(--white);font-size:18px;font-weight:700;white-space:nowrap}
-.fi{flex:1;min-width:0;height:46px;background:var(--white);border:3px solid var(--ink);padding:0 14px;font-size:18px;font-weight:400;-webkit-user-select:text;user-select:text}
-.fi::placeholder{color:#a8a0d6}
-#pout{position:absolute;left:708px;top:84px;width:548px;height:536px;background:var(--white);border:3px solid var(--ink);padding:16px 18px;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;-webkit-user-select:text;user-select:text}
+.fl{flex:none;width:190px;height:46px;line-height:46px;text-align:center;background:var(--ink);color:var(--white);font-size:17px;font-weight:700;white-space:nowrap}
+.fi{flex:1;min-width:0;height:46px;background:var(--white);border:3px solid var(--ink);padding:0 14px;font-family:var(--sans);font-size:17px;font-weight:500;-webkit-font-smoothing:auto;-webkit-user-select:text;user-select:text}
+.fi::placeholder{color:#8f87c4;font-weight:400}
+#pout{position:absolute;left:708px;top:84px;width:548px;height:536px;background:var(--white);border:3px solid var(--ink);padding:16px 20px;font-family:var(--sans);font-size:16px;font-weight:500;line-height:1.7;-webkit-font-smoothing:auto;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;-webkit-user-select:text;user-select:text}
+#nxt{position:absolute;left:24px;top:634px;width:660px;height:62px;line-height:54px;background:var(--yellow);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:26px;font-weight:700;white-space:nowrap}
+#nxt:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
 #copy{position:absolute;left:708px;top:634px;width:548px;height:62px;line-height:54px;background:var(--pink);color:var(--white);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:26px;font-weight:700;white-space:nowrap}
 #copy:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
 #copy:disabled{background:#d9d3f2;color:var(--mute);border-color:var(--line);box-shadow:0 5px 0 var(--line);cursor:default;transform:none}
@@ -120,6 +122,7 @@ button:focus-visible{outline:3px solid #ffab00;outline-offset:2px}
     <div id="subs"></div>
     <div id="pgs"></div>
     <div id="flds"></div>
+    <button id="nxt">다음</button>
     <div id="pout"></div>
     <button id="copy">복사</button>
   </div>
@@ -250,8 +253,8 @@ addEventListener("keydown",e=>{if(!$("scrView").classList.contains("on"))return;
 
 /* ───── 프롬프트 생성기 ───── */
 /* 선생님이 앱을 만들 때 쓰는 순서 그대로: 기획 → 화면 → 규칙 → 느낌 → 효과 → 꼭 지킬 것 */
-const PLAN=[["쓰는 사람","쓰는 사람","우리 반 친구들"],["쓰는 때","쓰는 때","쉬는 시간에 5분 동안"],["핵심","가장 중요한 것","한 판이 짧고 자꾸 하고 싶어지게"]];
-const SCR=[["시작 화면","시작 화면","큰 제목과 시작 버튼만 있다"],["위쪽","화면 위쪽","왼쪽에 제목, 오른쪽에 점수"],["가운데","화면 가운데","가장 중요한 것이 화면 가득 크게"],["아래쪽","화면 아래쪽","누르는 버튼 2개가 나란히"],["끝 화면","끝났을 때 화면","결과가 크게 나오고 다시 하기 버튼"],["숨길 것","필요할 때만 보일 것","설정 창은 버튼을 눌렀을 때만 뜬다"]];
+const PLAN=[["쓰는 사람","쓰는 사람","우리 반 친구들"],["쓰는 때","쓰는 때","쉬는 시간에 5분 동안"],["가장 중요한 것","가장 중요한 것","한 판이 짧고 자꾸 하고 싶어지게"]];
+const SCR=[["시작 화면","시작 화면","큰 제목과 시작 버튼만 있다"],["위쪽","화면 위쪽","왼쪽에 제목, 오른쪽에 점수"],["가운데","화면 가운데","가장 중요한 것이 화면 가득 크게"],["아래쪽","화면 아래쪽","누르는 버튼 2개가 나란히"],["끝 화면","끝났을 때 화면","결과가 크게 나오고 다시 하기 버튼"],["필요할 때만","필요할 때만 보일 것","설정 창은 버튼을 눌렀을 때만 뜬다"]];
 const FEEL=[["닮고 싶은 것","닮고 싶은 느낌","오락실 게임기 화면"],["색","색 3가지","바탕은 남색, 버튼은 노란색, 글자는 흰색"],["글자","글자","제목은 아주 크고 굵게, 나머지는 읽기 쉽게"],["버튼","버튼 모양","크고 둥글게, 아래에 진한 그림자"],["배경","배경","별이 천천히 반짝이는 밤하늘"],["싫은 느낌","피하고 싶은 느낌","어둡고 밋밋한 느낌, 글자만 많은 화면"]];
 const FX=[["누를 때","버튼을 누를 때","살짝 작아졌다가 통 튀어 오른다"],["잘했을 때","잘했을 때","별이 터지고 딩동 소리가 난다"],["틀렸을 때","틀리거나 졌을 때","화면이 살짝 흔들리고 낮은 소리가 난다"],["화면 바뀔 때","화면이 바뀔 때","옆으로 미끄러지듯 바뀐다"],["가만있을 때","가만히 있을 때","주인공이 숨 쉬듯 살짝 움직인다"],["소리","소리","효과음만 넣고 배경 음악은 없이"]];
 const KEEP=["HTML 파일 하나로 만들어 줘. 로그인, 저장, AI 기능은 넣지 마.","화면 글자는 모두 한글로 써 줘.","크롬북 가로 화면에 한눈에 다 보이게 하고, 스크롤이 생기지 않게 해 줘.","글자가 칸 밖으로 나가거나 서로 겹치지 않게 해 줘.","제목과 버튼은 가운데로 잘 맞춰 줘.","사용법을 설명하는 글은 넣지 마. 보기만 해도 알 수 있게 만들어 줘.","버튼은 크게 만들고, 누르면 눌린 느낌이 나게 해 줘."];
@@ -259,12 +262,12 @@ const mk=(n,h,main,pn,rule,extra)=>({n,h,k:KEEP.concat(extra||[]),p:[{n:"기획"
 const one=(n,h,f,t,o)=>({n,h,t,o,p:[{n:"",f}]});
 const PG=[
  {n:"만들기",s:[
-  mk("게임","게임을 만들어 줘.",["어떤 게임","어떤 게임","공룡이 선인장을 뛰어넘는 게임"],"규칙",[["주인공·목표","주인공과 목표","공룡이 선인장을 피해 멀리 가기"],["조작","조작 방법","스페이스바를 누르면 점프, 길게 누르면 높이"],["점수","점수","1초마다 1점, 선인장을 넘으면 5점"],["끝나는 때","끝나는 때","선인장에 부딪히면 끝"],["난이도","점점 어려워지는 방법","10점마다 조금씩 빨라진다"],["숫자","정해 둘 숫자","목숨 3개, 가장 빠른 속도는 처음의 2배"]],["그림은 이모지로 그려 줘."]),
+  mk("게임","게임을 만들어 줘.",["어떤 게임","어떤 게임","공룡이 선인장을 뛰어넘는 게임"],"규칙",[["주인공·목표","주인공과 목표","공룡이 선인장을 피해 멀리 가기"],["조작","조작 방법","스페이스바를 누르면 점프, 길게 누르면 높이"],["점수","점수","1초마다 1점, 선인장을 넘으면 5점"],["끝나는 때","끝나는 때","선인장에 부딪히면 끝"],["점점 어렵게","점점 어려워지는 방법","10점마다 조금씩 빨라진다"],["숫자","정해 둘 숫자","목숨 3개, 가장 빠른 속도는 처음의 2배"]],["그림은 이모지로 그려 줘."]),
   mk("홈페이지","소개하는 홈페이지를 만들어 줘.",["소개할 것","소개할 것","우리 반"],"내용",[["메뉴","메뉴","소개, 자랑거리, 사진, 오는 길"],["메뉴 내용","메뉴마다 들어갈 내용","소개에는 우리 반 이름과 급훈"],["꼭 넣을 말","꼭 넣을 말","우리 반 자랑 3가지"],["누르면","메뉴를 누르면","화면이 그 내용으로 바뀐다"],["글 길이","글의 길이","한 칸에 3줄을 넘지 않게"]]),
   mk("퀴즈","퀴즈 앱을 만들어 줘.",["퀴즈 주제","퀴즈 주제","우리나라 역사 퀴즈"],"규칙",[["문제","문제 수와 방식","5문제, 보기 4개 중에 고르기"],["문제 내용","문제 내용","조선 시대 왕과 사건, 5학년 수준"],["맞히면","맞히면","초록색으로 바뀌고 점수가 오른다"],["틀리면","틀리면","정답을 알려 주고 다음 문제로 간다"],["시간","시간","문제마다 10초, 줄어드는 막대로 보여 준다"],["끝나면","끝나면","몇 개 맞혔는지와 칭찬 한마디"]]),
   mk("도구","생활을 편하게 해 주는 앱을 만들어 줘.",["도와주는 일","도와주는 일","발표할 사람 뽑기"],"규칙",[["넣는 것","내가 넣는 것","친구 이름을 여러 개 적는다"],["누르면","버튼을 누르면","이름이 빠르게 돌다가 한 명에서 멈춘다"],["결과","결과 보여 주기","뽑힌 이름이 화면 가득 크게 나온다"],["다시 하기","다시 할 때","뽑힌 사람은 빼고 다시 뽑는다"],["잘못 넣으면","잘못 넣었을 때","이름이 없으면 버튼이 눌리지 않는다"]]),
   mk("꾸미기","꾸미기 앱을 만들어 줘.",["꾸밀 대상","꾸밀 대상","생일 축하 카드"],"규칙",[["고르는 것","고를 수 있는 것","배경 5개, 스티커 10개, 글자 색 5개"],["방법","고르는 방법","아래 버튼을 누르면 바로 바뀐다"],["추가 기능","더 있으면 좋은 것","아무거나 꾸미기 버튼, 처음으로 버튼"],["다 꾸미면","다 꾸미면","완성 버튼을 누르면 화면 가득 보여 준다"]],["그림은 이모지와 간단한 도형으로 그려 줘."]),
-  mk("채팅","정해진 대답을 하는 채팅 앱을 만들어 줘.",["대화 상대","대화 상대","급식 메뉴를 추천해 주는 로봇"],"규칙",[["말하는 법","내가 말하는 방법","버튼 3개 중에서 고른다"],["대답","상대의 대답","매운 것을 고르면 떡볶이를 추천한다"],["말투","상대의 말투","친구처럼 다정하게, 이모지를 섞어서"],["대화 길이","대화 길이","질문 3번 뒤에 추천을 해 준다"],["대답 속도","대답이 나오는 모습","점 세 개가 깜빡인 뒤 말풍선이 나온다"]],["미리 정해 둔 대답으로만 대화하게 해 줘."]),
+  mk("채팅","정해진 대답을 하는 채팅 앱을 만들어 줘.",["대화 상대","대화 상대","급식 메뉴를 추천해 주는 로봇"],"규칙",[["말하는 법","내가 말하는 방법","버튼 3개 중에서 고른다"],["대답","상대의 대답","매운 것을 고르면 떡볶이를 추천한다"],["말투","상대의 말투","친구처럼 다정하게, 이모지를 섞어서"],["대화 길이","대화 길이","질문 3번 뒤에 추천을 해 준다"],["대답 모습","대답이 나오는 모습","점 세 개가 깜빡인 뒤 말풍선이 나온다"]],["미리 정해 둔 대답으로만 대화하게 해 줘."]),
   mk("테스트","심리 테스트 앱을 만들어 줘.",["테스트 주제","테스트 주제","나와 닮은 동물 찾기"],"규칙",[["질문","질문","질문 5개, 학교생활에 대한 내용"],["답 고르기","답 고르기","2개 중에 고르기"],["결과 종류","결과 종류","강아지, 고양이, 곰, 토끼"],["결과 화면","결과 화면","동물 이모지와 성격 설명 3줄"],["진행 표시","얼마나 했는지","위에 막대가 조금씩 찬다"]]),
   mk("기록장","기록하는 앱을 만들어 줘.",["기록할 것","기록할 것","읽은 책"],"규칙",[["적는 내용","적는 내용","책 제목, 날짜, 별점, 한 줄 느낌"],["보여 주기","보여 주는 방법","최근 것이 위에 카드로 쌓인다"],["추가 기능","더 있으면 좋은 것","지우기 버튼, 별점 높은 순으로 보기"],["숫자 보기","숫자로 보여 줄 것","모두 몇 권인지 위에 크게"],["잘못 넣으면","잘못 넣었을 때","제목이 없으면 저장되지 않는다"]]),
   mk("이야기","고르는 대로 달라지는 이야기 앱을 만들어 줘.",["이야기 주제","이야기 주제","길 잃은 강아지를 돕는 이야기"],"규칙",[["주인공","주인공","용감한 5학년 학생"],["고르는 곳","고르는 곳","갈림길 3번, 매번 2개 중에 고르기"],["결말","결말","행복한 결말, 보통 결말, 아쉬운 결말"],["글 길이","글의 길이","한 장면에 3줄씩"],["글 나오기","글이 나오는 모습","한 글자씩 타자 치듯 나온다"]]),
@@ -287,8 +290,9 @@ const pgVal=(pi,i)=>(((pgV[pgKey()]||{})[pi]||[])[i]||"").trim();
 function pgText(){const T=pgCur(),multi=T.p.length>1;let o=T.h;
   T.p.forEach((pg,pi)=>{const ls=[];pg.f.forEach((f,i)=>{const x=pgVal(pi,i);if(x)ls.push("- "+f[1]+": "+x)});if(ls.length)o+=(multi?"\n\n["+pg.n+"]\n":"\n")+ls.join("\n")});
   if(T.k)o+="\n\n[꼭 지켜 줘]\n"+T.k.map(x=>"- "+x).join("\n");if(T.t)o+="\n"+T.t;return o}
-function pgOut(){const T=pgCur();const ok=!!T.o||!!pgVal(0,0);$("pout").textContent=pgText();$("copy").disabled=!ok;$("copy").classList.toggle("next",ok);
-  const first=$("flds").querySelector(".fr");if(first)first.classList.toggle("next",!ok&&pgP===0);
+function pgOut(){const T=pgCur(),multi=T.p.length>1,last=pgP===T.p.length-1;const ok=!!T.o||!!pgVal(0,0);$("pout").textContent=pgText();$("copy").disabled=!ok;
+  const need=!T.o&&!pgVal(pgP,0);const first=$("flds").querySelector(".fr");if(first)first.classList.toggle("next",need);
+  $("nxt").style.display=multi&&!last?"":"none";$("nxt").classList.toggle("next",multi&&!last&&!need);$("copy").classList.toggle("next",ok&&(!multi||last)&&!need);
   [...$("pgs").children].forEach((b,pi)=>{b.classList.toggle("on",pi===pgP);b.classList.toggle("done",pi!==pgP&&T.p[pi].f.some((f,i)=>pgVal(pi,i)))})}
 function pgDraw(){
   const a=$("stg");a.innerHTML="";PG.forEach((g,i)=>{const b=document.createElement("button");b.className="sg"+(i===pgA?" on":"");b.textContent=g.n;b.onclick=()=>{pgA=i;pgB=0;pgP=0;pgDraw()};a.appendChild(b)});
@@ -297,14 +301,15 @@ function pgDraw(){
   const T=pgCur(),multi=T.p.length>1,k=pgKey();pgV[k]=pgV[k]||{};pgV[k][pgP]=pgV[k][pgP]||[];
   const rows=Math.ceil(ns/5),sb=144+rows*40+(rows-1)*10;
   const g=$("pgs");g.innerHTML="";g.style.display=multi?"grid":"none";g.style.top=(sb+16)+"px";g.style.gridTemplateColumns="repeat("+T.p.length+",1fr)";
-  if(multi)T.p.forEach((pg,pi)=>{const b=document.createElement("button");b.className="pc";b.textContent=pg.n;b.onclick=()=>{pgP=pi;pgDraw()};g.appendChild(b)});
+  if(multi)T.p.forEach((pg,pi)=>{const b=document.createElement("button");b.className="pc";b.textContent=(pi+1)+" "+pg.n;b.onclick=()=>{pgP=pi;pgDraw()};g.appendChild(b)});
   const f=$("flds");f.innerHTML="";f.style.top=(multi?sb+16+36+12:sb+18)+"px";
-  T.p[pgP].f.forEach((d,i)=>{const r=document.createElement("div");r.className="fr";const l=document.createElement("span");l.className="fl";l.textContent=d[0];const inp=document.createElement("input");inp.className="fi";inp.maxLength=50;inp.placeholder=d[2];inp.autocomplete="off";inp.value=pgV[k][pgP][i]||"";inp.oninput=()=>{pgV[k][pgP][i]=inp.value;pgOut()};r.appendChild(l);r.appendChild(inp);f.appendChild(r)});
+  T.p[pgP].f.forEach((d,i)=>{const r=document.createElement("div");r.className="fr";const l=document.createElement("span");l.className="fl";l.textContent=d[1].length<=9?d[1]:d[0];const inp=document.createElement("input");inp.className="fi";inp.maxLength=50;inp.placeholder="예) "+d[2];inp.autocomplete="off";inp.value=pgV[k][pgP][i]||"";inp.oninput=()=>{pgV[k][pgP][i]=inp.value;pgOut()};r.appendChild(l);r.appendChild(inp);f.appendChild(r)});
   $("copy").textContent="복사";pgOut();
 }
 $("copy").onclick=()=>{const t=pgText();const done=()=>{$("copy").textContent="복사했어요";clearTimeout(copyT);copyT=setTimeout(()=>{$("copy").textContent="복사"},1500)};
   const old=()=>{const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,old);else old()};
+$("nxt").onclick=()=>{if(pgP<pgCur().p.length-1){pgP++;pgDraw()}};
 pgDraw();
 
 /* ───── 화면 바꾸기 ───── */
